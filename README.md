@@ -239,5 +239,5 @@ Internationalization:
 
 The **Marketplaces** page connects eBay and TikTok Shop accounts via OAuth; approving a listing on the **Listings** page publishes it to every connected marketplace at once (failed channels can be retried).
 
-Set the credentials for the channels you want: `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `EBAY_RU_NAME` (its accept URL must be `SHOPIFY_APP_URL/marketplace/callback/ebay`) and `TIKTOK_SHOP_APP_KEY`, `TIKTOK_SHOP_APP_SECRET`, `TIKTOK_SHOP_SERVICE_ID` (redirect `SHOPIFY_APP_URL/marketplace/callback/tiktok_shop`). Publishing is a dry run until the per-marketplace API mapping is implemented; `MARKETPLACE_LIVE_PUBLISH=true` makes it fail loudly instead.
+Set the credentials for the channels you want: `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `EBAY_RU_NAME` (its accept URL must be `SHOPIFY_APP_URL/marketplace/callback/ebay`) and `TIKTOK_SHOP_APP_KEY`, `TIKTOK_SHOP_APP_SECRET`, `TIKTOK_SHOP_SERVICE_ID` (redirect `SHOPIFY_APP_URL/marketplace/callback/tiktok_shop`). Publishing is a dry run unless `MARKETPLACE_LIVE_PUBLISH=true`. In live mode eBay publishes through the Inventory API (using your first business policies and inventory location, with the category suggested from the title); TikTok Shop is not implemented yet and fails loudly.
 
