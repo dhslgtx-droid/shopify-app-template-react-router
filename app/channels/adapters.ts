@@ -1,12 +1,14 @@
 import type { ChannelAdapter, ListingInput } from "./types";
+import { publishToEbay, SCOPES as EBAY_SCOPES } from "./ebay";
 
 const env = (name: string) => process.env[name] ?? "";
 
-// Publishing is a dry run unless MARKETPLACE_LIVE_PUBLISH=true. The live
-// request mapping (categories, policies, shipping profiles) is marketplace and
-// seller specific and still needs to be implemented per channel.
+const isLive = () => process.env.MARKETPLACE_LIVE_PUBLISH === "true";
+
+// Publishing is a dry run unless MARKETPLACE_LIVE_PUBLISH=true. Channels
+// without a live implementation fail loudly in live mode instead of faking it.
 function publishStub(channel: string, listing: ListingInput): string {
-  if (process.env.MARKETPLACE_LIVE_PUBLISH === "true") {
+  if (isLive()) {
     throw new Error(`Live publishing to ${channel} is not implemented yet`);
   }
   return `dryrun-${channel}-${listing.id}`;
@@ -22,7 +24,7 @@ export const ebay: ChannelAdapter = {
       client_id: env("EBAY_CLIENT_ID"),
       response_type: "code",
       redirect_uri: env("EBAY_RU_NAME"),
-      scope: "https://api.ebay.com/oauth/api_scope/sell.inventory",
+      scope: EBAY_SCOPES,
       state,
     });
     return `https://auth.ebay.com/oauth2/authorize?${params}`;
@@ -51,8 +53,8 @@ export const ebay: ChannelAdapter = {
       expiresAt: new Date(Date.now() + json.expires_in * 1000),
     };
   },
-  async publish(_tokens, listing) {
-    return publishStub("ebay", listing);
+  async publish(tokens, listing) {
+    return isLive() ? publishToEbay(tokens, listing) : publishStub("ebay", listing);
   },
 };
 
